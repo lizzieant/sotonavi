@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4baad9">
+<meta name="theme-color" content="#0B1F33">
 <title>ソトナビ｜アウトドア天気予報</title>
 <style>
 :root{
@@ -211,6 +211,35 @@ body::before{display:none;}
   .fv{margin-bottom:12px;}
   .fv img{width:100%;height:auto;object-fit:cover;object-position:center top;}
 }
+
+/* Flat design revision */
+:root{--ink:#14283A;--muted:#5D7080;--line:#CAD6DF;--blue:#5BA8D0;--card:#FFFFFF;--shadow:none;}
+body{background:#EEF3F6;} body::before,body::after{display:none;}
+*{border-radius:0!important;}
+.glass{background:#FFF;border:1px solid var(--line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
+.app{width:min(100%,980px);padding-top:0;}
+.topbar{width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:12px max(12px,calc((100vw - 956px)/2));background:#0B1F33;color:#FFF;box-shadow:none;}
+.location-tools{width:100%;}.location{color:#FFF;}
+.compact-search input{border:1px solid #7890A3;background:#FFF;}
+.compact-search button,.primary{background:#5BA8D0;color:#FFF;border:1px solid #5BA8D0;}
+.settings{background:transparent;color:#FFF;border:1px solid #5BA8D0;}
+.status{background:#FFF;color:var(--muted);}.status:empty{display:none;}
+.view-tabs{padding:0;gap:0;border:1px solid var(--line);}
+.view-tabs button{background:#FFF;color:#536674;border-right:1px solid var(--line);}.view-tabs button:last-child{border-right:0;}
+.view-tabs button.active{background:#5BA8D0;color:#FFF;box-shadow:none;}
+.day-card{background:#FFF;border:1px solid var(--line);}.day-card.active{background:#E8F4FA;border-color:#5BA8D0;box-shadow:none;}
+.weather-card,.hour-panel,.activity,.modal{background:#FFF;}.metric{background:#F3F7F9;border:1px solid #DDE6EB;}
+.activity{grid-template-columns:82px 1fr;align-items:start;border-left:4px solid #5BA8D0;}
+.activity-visual{display:flex;flex-direction:column;align-items:center;gap:7px;}.activity-icon{width:52px;height:52px;background:#E8F4FA;border:1px solid #C8E3F0;}
+.score-box{width:72px;min-width:72px;padding:7px 4px;background:#F3F7F9!important;color:#14283A!important;border-top:2px solid #5BA8D0;}
+.score-box strong,.score-box small,.badge{display:block;}.score-box strong{font-size:24px;}.score-box small{margin-top:1px;}
+.badge{margin-top:5px;padding:3px 2px;background:transparent!important;color:#526775!important;}
+.index-pill{background:#E8F4FA;color:#315F78;border:1px solid #C8E3F0;}
+.notice,.reason-box,.canvas-wrap,.tide-event,.moon-card{border:1px solid var(--line);background:#F7F9FA;}
+.hour-card{box-shadow:none;border:1px solid rgba(20,40,58,.18);}dialog{background:#FFF;border:1px solid var(--line);}
+dialog::backdrop{background:rgba(11,31,51,.55);backdrop-filter:none;}.close{background:#E8F4FA;color:#14283A;border:1px solid #C8E3F0;}
+@media(max-width:600px){.topbar{padding:10px 12px;}.location-tools{grid-template-columns:1fr;}.activity{grid-template-columns:74px 1fr;padding:12px 10px;}}
+
 </style>
 </head>
 <body>
@@ -222,7 +251,6 @@ body::before{display:none;}
       <input id="placeInput" placeholder="市区町村名を入力" autocomplete="off" aria-label="地域を検索">
       <button id="searchBtn">検索</button>
     </div>
-    <button class="geo-mini" id="geoBtn" aria-label="現在地から調べる">◎ 現在地</button>
   </div>
   <button class="settings" id="settingsBtn">体制設定</button>
 </div>
@@ -240,7 +268,7 @@ body::before{display:none;}
 </div>
 
 <div class="days" id="days"></div>
-<main id="mainContent"><div class="weather-card glass" style="text-align:center;padding:34px;color:#607682">現在地または市区町村を選択してください。</div></main>
+<main id="mainContent"><div class="weather-card glass" style="text-align:center;padding:34px;color:#607682">市区町村名を入力して検索してください。</div></main>
 
 <div class="footer">
 予報値と独自の数値ルールに基づく参考情報です。安全を保証するものではありません。
@@ -283,7 +311,6 @@ const ACTIVITIES=[
 const defaults={heat:'strong',cold:'strong'};
 const state={
  day:0,view:'activity',weather:null,marine:null,location:null,results:[],
- favorites:new Set(JSON.parse(localStorage.getItem('sotonavi_favorites')||'[]')),
  settings:{...defaults,...JSON.parse(localStorage.getItem('sotonavi_settings_v2')||'{}')}
 };
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -455,28 +482,29 @@ function render(){
   </div>
  </section>
  <div class="notice">⚠️ 公式の警報・現地情報も必ず確認してください。海況が取得できない場合、水上活動は判定不可になります。</div>
- <div class="explain-card"><b>時間別おすすめ度が「—」になる理由</b>雷・強風・高波・危険な気温で対象外になった時間、海況データが取得できない時間です。選択した日付の0:00〜23:00を対象に、取得できた時間帯はすべて点数を表示します。</div>`;
+  `;
  if(state.view==='hourly'){
   $('#mainContent').innerHTML=summary+renderHourlyWeather(idx);
  }else{
   $('#mainContent').innerHTML=summary+`
-   <div class="section-title"><h2>アウトドアおすすめ度</h2><span>☆はお気に入り</span></div>
+   <div class="section-title"><h2>アウトドアおすすめ度</h2></div>
    <section class="ranking">${state.results.map((r,i)=>activityCard(r,i)).join('')}</section>`;
-  $$('.activity').forEach(e=>e.onclick=ev=>{if(!ev.target.closest('.star'))openDetail(e.dataset.id)});
-  $$('.star').forEach(e=>e.onclick=()=>toggleFav(e.dataset.id));
+   $$('.activity').forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
  }
 }
 function activityCard(r,i){
  const c=scoreClass(r.score),label=statusLabel(r.score);
  return `<article class="activity glass" data-id="${r.id}">
-  <div class="activity-icon">${r.icon}</div>
+  <div class="activity-visual">
+   <div class="activity-icon">${r.icon}</div>
+   <div class="score-box score-${c}"><strong>${r.score==null?'—':r.score}</strong><small>${r.score==null?'':'点'}</small><span class="badge ${c}">${c==='good'?'◎':c==='ok'?'○':c==='warn'?'△':c==='bad'?'×':'?'} ${label}</span></div>
+  </div>
   <div><div class="rank">${r.score==null?'':`${i+1}位`}</div>
-   <h3>${r.name} <button class="star ${state.favorites.has(r.id)?'on':''}" data-id="${r.id}" aria-label="お気に入り">★</button></h3>
+   <h3>${r.name}</h3>
    <p>${r.best?`おすすめ時間：${r.best}`:r.reason}</p>
    ${r.score!=null?`<p>${r.reason}</p>`:''}${r.caution?`<p>⚠️ ${r.caution}</p>`:''}
    <div class="indices">${r.indices.map(x=>`<span class="index-pill">${x}</span>`).join('')}</div>
   </div>
-  <div class="score-box score-${c}"><strong>${r.score==null?'—':r.score}</strong><small>${r.score==null?'':'点'}</small><br><span class="badge ${c}">${c==='good'?'◎':c==='ok'?'○':c==='warn'?'△':c==='bad'?'×':'?'} ${label}</span></div>
  </article>`;
 }
 function hourGradient(hour){
@@ -496,10 +524,6 @@ function renderHourlyWeather(idx){
    <div class="mini">💨 ${h.wind.toFixed(1)}m/s<br>☔ ${fmt(h.pop)}%<br>🌊 ${h.wave!=null?h.wave.toFixed(1)+'m':'—'}</div>
   </div>`;
  }).join('')}</div></section>`;
-}
-function toggleFav(id){
- state.favorites.has(id)?state.favorites.delete(id):state.favorites.add(id);
- localStorage.setItem('sotonavi_favorites',JSON.stringify([...state.favorites]));render();
 }
 
 function selectedDayMarineHours(){
@@ -592,7 +616,7 @@ async function loadWeather(lat,lon,name){
   }catch(_){}
   state.location={lat,lon,name};state.day=0;
   localStorage.setItem('sotonavi_last_location',JSON.stringify(state.location));
-  setStatus(`${name}の14日予報を表示中。${state.marine?'海況データあり':'海況データなし'}`);
+  setStatus('');
   render();
  }catch(e){
   setStatus(e.message,true);
@@ -605,15 +629,6 @@ $('#searchBtn').onclick=async()=>{
  catch(e){setStatus(e.message,true)}
 };
 $('#placeInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#searchBtn').click()});
-$('#geoBtn').onclick=()=>{
- if(!navigator.geolocation)return setStatus('このブラウザは位置情報に対応していません。',true);
- setStatus('現在地を取得しています…');
- navigator.geolocation.getCurrentPosition(
-  p=>loadWeather(p.coords.latitude,p.coords.longitude,'現在地'),
-  ()=>setStatus('位置情報を取得できませんでした。市区町村名で検索してください。',true),
-  {enableHighAccuracy:true,timeout:10000,maximumAge:300000}
- );
-};
 $$('.view-tabs button').forEach(b=>b.onclick=()=>{
  $$('.view-tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');state.view=b.dataset.view;if(state.weather)render();
 });
